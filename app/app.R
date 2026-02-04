@@ -6,7 +6,7 @@ library(stringr)
 library(purrr)
 library(RColorBrewer)
 library(scales) 
-library(munsell) 
+library(munsell)
 
 # UI 설정
 ui <- fluidPage(
