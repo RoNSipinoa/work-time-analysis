@@ -7,6 +7,11 @@ library(purrr)
 library(RColorBrewer)
 library(scales) 
 library(munsell)
+library(showtext)
+
+font_paths("Nanum_Gothic")
+font_add("nanum", regular = "NanumGothic-Regular.ttf", bold = "NanumGothic-Bold.ttf")
+showtext_auto()
 
 # UI 설정
 ui <- fluidPage(
@@ -26,6 +31,8 @@ ui <- fluidPage(
 
 # Server 설정
 server <- function(input, output) {
+  print("=== 현재 파일 목록 ===")
+  print(list.files())
   
   # 1. 파일 업로드 및 데이터 병합 로직
   combined_data <- reactive({
@@ -47,10 +54,9 @@ server <- function(input, output) {
       })
   })
   
-  large_theme <- theme_minimal(base_size = 18) + 
-    theme(plot.title = element_text(face = "bold", size = 22),
-          axis.title = element_text(face = "bold"),
-          strip.text = element_text(size = 16, face = "bold"))
+  large_theme <- theme_minimal(base_size = 18, base_family = "nanum") + 
+    theme(text = element_text(family = "nanum"),
+          plot.title = element_text(face = "bold", size = 22))
   
   # 2. 인원별 작업시간 그래프
   output$barPlot1 <- renderPlot({
@@ -59,10 +65,10 @@ server <- function(input, output) {
     
     ggplot(summed_df, aes(x = 이름, y = 시간합, fill = 분류)) +
       geom_bar(stat='identity') +
-      geom_text(aes(label = 시간합), size = 3, position = position_stack(vjust = 0.5)) + 
+      geom_text(aes(label = 시간합), size = 3, position = position_stack(vjust = 0.5), family='nanum') + 
       labs(title = "인원별 작업시간", y = "시간변환(단위: 분)") +
       scale_fill_brewer(palette = "YlGnBu") +
-      theme_minimal()
+      large_theme
   })
   
   # 3. 분류별 인원 작업시간 그래프
@@ -72,11 +78,11 @@ server <- function(input, output) {
     
     ggplot(summed_df, aes(x = 시간합, y = 이름, label = 시간합, fill = 이름)) +
       geom_col() +
-      geom_text(size = 3, hjust = 0) +
+      geom_text(size = 3, hjust = 0, family='nanum') +
       facet_grid(rows = vars(분류)) +
       labs(title = "분류별 인원 작업시간", x = '시간변환(단위: 분)') +
       scale_fill_brewer(palette = "YlGnBu") +
-      theme_minimal() +
+      large_theme +
       theme(legend.position = "none")
   })
   
@@ -98,11 +104,12 @@ server <- function(input, output) {
                     y = Inf, 
                     label = round(평균소요시간, 1)), # 소수점 1자리 반올림
                 vjust = 2,           # 위쪽 끝에서 약간 아래로 내림
-                hjust = -0.2) +        # 선의 오른쪽으로 약간 옮김
+                hjust = -0.2,         # 선의 오른쪽으로 약간 옮김
+                family='nanum') +        
       labs(title = '1문제당 단위 소요시간', y = "빈도") +
       scale_fill_brewer(palette = "YlGnBu") +
       facet_wrap(~이름) + 
-      theme_minimal() +
+      large_theme +
       theme(legend.position = "none")
   })
 }
